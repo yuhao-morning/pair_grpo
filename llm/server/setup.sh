@@ -44,7 +44,13 @@ if [ -d $ROOT/env/lib/python3.10/site-packages/numpy-2*.dist-info ] 2>/dev/null 
 fi
 pip install -q --no-deps numpy==1.26.4
 python -c "import numpy, scipy.special; assert numpy.__version__ == '1.26.4'"
-python -c "import spacy" && python -m spacy download -q en_core_web_lg && python -m spacy download -q en_core_web_sm
+# spaCy 模型：`spacy download` 查不到版本时会拼出错误地址（-en_core_web_lg），而且会降级 typer。
+#     直接按与 spaCy 3.7 配套的 3.7.1 版本地址安装，不带依赖；装完检查能加载。
+for m in en_core_web_sm en_core_web_lg; do
+  python -c "import spacy; spacy.load('$m')" 2>/dev/null || \
+    pip install -q --no-deps https://github.com/explosion/spacy-models/releases/download/$m-3.7.1/$m-3.7.1-py3-none-any.whl
+done
+python -c "import spacy; spacy.load('en_core_web_sm'); spacy.load('en_core_web_lg')"
 # 2c. 检索索引：转换商品文件后建 Lucene 索引
 if [ "$(ls search_engine/indexes_1k 2>/dev/null | wc -l)" -lt 3 ]; then
   cd search_engine && mkdir -p resources resources_100 resources_1k resources_100k indexes
