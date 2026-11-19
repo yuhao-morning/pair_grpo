@@ -68,7 +68,15 @@ else
   # 直接装 flash-attn 官方的预编译包（torch 2.6、cu12、cxx11abi=False 与上面的 torch 一致），不现场编译
   pip install -q https://github.com/Dao-AILab/flash-attention/releases/download/v2.7.4.post1/flash_attn-2.7.4.post1+cu12torch2.6cxx11abiFALSE-cp310-cp310-linux_x86_64.whl
   pip install -q -e .
-  pip install -q vllm==0.8.2
+  # vllm 0.8.2 钉死的 xgrammar==0.1.16 已从 PyPI 下架；只用于约束解码，本实验用不到。
+  # 按 vllm 自己的依赖清单装依赖，只把它换成最接近的 0.1.17，再不带依赖地装 vllm。
+  if ! python -c "import vllm" 2>/dev/null; then
+    rm -rf $TMPDIR/vw && pip download -q --no-deps vllm==0.8.2 -d $TMPDIR/vw
+    unzip -p $TMPDIR/vw/vllm-0.8.2*.whl vllm-0.8.2.dist-info/METADATA | sed -n 's/^Requires-Dist: //p' \
+      | grep -v 'extra ==' | sed 's/^xgrammar==0.1.16/xgrammar==0.1.17/' > $TMPDIR/vllm_reqs.txt
+    pip install -q -r $TMPDIR/vllm_reqs.txt
+    pip install -q --no-deps vllm==0.8.2
+  fi
 fi
 pip install -q --no-deps numpy==1.26.4   # 上面的安装可能又换了 numpy
 
