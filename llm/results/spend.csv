@@ -1,2 +1,5 @@
 space,instance,price_per_hour,start_utc,stop_utc,note
-pg-01,ml.p5.4xlarge,7.912,2026-11-01T01:37:29Z,,Phase 0 setup
+pg-01,ml.p5.4xlarge,7.912,,,never started: no p5 capacity on 40 attempts (0 billed)
+space-2,ml.g6e.2xlarge,2.80,2026-11-19T11:37:54Z,2026-11-19T11:47:00Z,app up but remote sshd never answered; restarted
+space-2,ml.g6e.2xlarge,2.80,2026-11-19T12:02:06Z,2026-11-19T13:07:01Z,second start; remote sshd still silent; moved to space-3
+space-3,ml.g6e.2xlarge,2.80,2026-11-19T13:16:34Z,2026-11-19T15:02:27Z,Phase 0 setup done; stopped by user before smoke test
