@@ -10,7 +10,9 @@ ROOT=$HOME/pg
 cd $ROOT/verl-agent
 eval "$(conda shell.bash hook)"; conda activate $ROOT/env
 ulimit -u 65536 || true
-export VLLM_ATTENTION_BACKEND=XFORMERS
+# verl-agent 的 WebShop 脚本用 XFORMERS；Blackwell 上的 vllm 0.11 用它自己的默认后端
+CC=$(nvidia-smi --query-gpu=compute_cap --format=csv,noheader | head -1)
+[ "${CC%%.*}" -ge 10 ] || export VLLM_ATTENTION_BACKEND=XFORMERS
 
 case $ARM in
   gigpo_bin)  ADV=gigpo;      GRADED=False ;;

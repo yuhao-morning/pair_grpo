@@ -27,11 +27,20 @@ if [ ! -d search_engine/indexes_1k ]; then
 fi
 cd $ROOT/verl-agent
 
-# 3. 训练栈（版本取自 verl-agent README 的 WebShop 一节）
-pip install -q torch==2.6.0 --index-url https://download.pytorch.org/whl/cu124
-pip install -q flash-attn==2.7.4.post1 --no-build-isolation
-pip install -q -e .
-pip install -q vllm==0.8.2
+# 3. 训练栈。H100 用 verl-agent README WebShop 一节的版本（torch 2.6 / cu124）；
+#    Blackwell（计算能力 12.x，例如 g7e）不支持 cu124，改用 README 主安装路线的 vllm 0.11.0（自带 torch 2.8 / cu128）。
+#    只换软件版本，不改任何超参（prereg.md 第 1 节）。
+CC=$(nvidia-smi --query-gpu=compute_cap --format=csv,noheader | head -1)
+if [ "${CC%%.*}" -ge 10 ]; then
+  pip install -q vllm==0.11.0
+  pip install -q flash-attn==2.8.3 --no-build-isolation
+  pip install -q -e .
+else
+  pip install -q torch==2.6.0 --index-url https://download.pytorch.org/whl/cu124
+  pip install -q flash-attn==2.7.4.post1 --no-build-isolation
+  pip install -q -e .
+  pip install -q vllm==0.8.2
+fi
 
 python -c "import torch, vllm, flash_attn; print('torch', torch.__version__, 'cuda', torch.cuda.is_available(), 'vllm', vllm.__version__)"
 python $LLM/test_pair_adv.py
