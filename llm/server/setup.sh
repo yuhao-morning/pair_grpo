@@ -36,8 +36,14 @@ for f in items_shuffle_1000.json:4467013 items_ins_v2_1000.json:147099 items_hum
   if [ ! -f data/$name ] || [ "$(stat -c %s data/$name)" != "$size" ]; then curl -sSL -o data/$name $HF/$name; fi
   [ "$(stat -c %s data/$name)" == "$size" ] || { echo "$name 大小不对"; exit 1; }
 done
-# 2b. conda 装 faiss 时会带进 numpy 2.x，把 pip 装的 1.26.4 遮住，spaCy/thinc（按 numpy 1 编译）随之报错
-pip install -q --force-reinstall --no-deps numpy==1.26.4
+# 2b. conda 装 faiss 时会带进 numpy 2.x，和 pip 装的 1.26.4 的文件混在一起，spaCy/thinc 和 scipy 随之报错。
+#     WebShop 代码不用 faiss，所以直接移除 conda 的 numpy，再干净地装 1.26.4。
+if [ -d $ROOT/env/lib/python3.10/site-packages/numpy-2*.dist-info ] 2>/dev/null || ls -d $ROOT/env/lib/python3.10/site-packages/numpy-2* >/dev/null 2>&1; then
+  conda remove -y -q -p $ROOT/env --force numpy || true
+  rm -rf $ROOT/env/lib/python3.10/site-packages/numpy $ROOT/env/lib/python3.10/site-packages/numpy-*.dist-info $ROOT/env/lib/python3.10/site-packages/numpy.libs
+fi
+pip install -q --no-deps numpy==1.26.4
+python -c "import numpy, scipy.special; assert numpy.__version__ == '1.26.4'"
 python -c "import spacy" && python -m spacy download -q en_core_web_lg && python -m spacy download -q en_core_web_sm
 # 2c. 检索索引：转换商品文件后建 Lucene 索引
 if [ "$(ls search_engine/indexes_1k 2>/dev/null | wc -l)" -lt 3 ]; then
@@ -64,7 +70,7 @@ else
   pip install -q -e .
   pip install -q vllm==0.8.2
 fi
-pip install -q --force-reinstall --no-deps numpy==1.26.4   # 上面的安装可能又换了 numpy
+pip install -q --no-deps numpy==1.26.4   # 上面的安装可能又换了 numpy
 
 python -c "import numpy, spacy, torch, vllm, flash_attn; print('numpy', numpy.__version__, 'torch', torch.__version__, 'cuda', torch.cuda.is_available(), 'vllm', vllm.__version__)"
 python $LLM/test_pair_adv.py
