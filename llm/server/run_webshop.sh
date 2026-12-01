@@ -75,6 +75,7 @@ python3 -m verl.trainer.main_ppo \
     env.rollout.n=8 \
     env.resources_per_worker.num_cpus=0.1 \
     env.webshop.graded_reward=$GRADED \
+    env.webshop.envs_per_worker=${ENVS_PER_WORKER:-16} \
     trainer.critic_warmup=0 \
     trainer.logger=['console'] \
     trainer.project_name=pair_grpo_webshop \

@@ -2,6 +2,7 @@
 在相同种子、相同动作序列下，reset 和每一步的观测、奖励、结束标记、info 必须完全相同。
 在服务器上运行：cd ~/pg/verl-agent && python <本文件>
 """
+import faulthandler
 import os
 import sys
 
@@ -42,6 +43,7 @@ def run(per, env_num=2, group_n=4, steps=6, seed=7):
 
 
 if __name__ == '__main__':
+    faulthandler.dump_traceback_later(600, repeat=True)   # 卡住时每 10 分钟打印一次各线程的调用栈
     ray.init(num_cpus=8)
     a, b = run(1), run(4)
     assert len(a) == len(b)

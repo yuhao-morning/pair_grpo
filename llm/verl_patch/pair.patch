@@ -1,17 +1,18 @@
 diff --git a/agent_system/environments/env_manager.py b/agent_system/environments/env_manager.py
-index ab09dff..f07529a 100644
+index ab09dff..5790578 100644
 --- a/agent_system/environments/env_manager.py
 +++ b/agent_system/environments/env_manager.py
-@@ -673,6 +673,7 @@ def make_envs(config):
+@@ -673,6 +673,8 @@ def make_envs(config):
                      'observation_mode': 'text', 
                      'num_products': None, 
                      'human_goals': config.env.webshop.human_goals,
 +                    'graded_reward': config.env.webshop.get('graded_reward', False),
++                    'envs_per_worker': config.env.webshop.get('envs_per_worker', 1),
                      'file_path': file_path,
                      'attr_path': attr_path
                      }
 diff --git a/agent_system/environments/env_package/webshop/envs.py b/agent_system/environments/env_package/webshop/envs.py
-index fdc2ce6..54bc1a3 100644
+index fdc2ce6..c320f8a 100644
 --- a/agent_system/environments/env_package/webshop/envs.py
 +++ b/agent_system/environments/env_package/webshop/envs.py
 @@ -34,6 +34,8 @@ class WebshopWorker:
@@ -32,15 +33,90 @@ index fdc2ce6..54bc1a3 100644
  
          return obs, reward, done, info
      
+@@ -80,6 +82,37 @@ class WebshopWorker:
+         self.env.close()
+ 
+ 
++class WebshopWorkerPool:
++    """一个 Ray 进程托管多个 WebAgentTextEnv，共用一份 SimServer（商品数据、检索索引、spaCy 模型）。
++    每个环境用自己的 session_prefix，会话互不干扰。只改环境的组织方式以省内存，不改任何数学
++    （等价性见 pair-GRPO 仓库 llm/server/test_env_pool.py）。"""
++
++    def __init__(self, seeds, env_kwargs):
++        first = WebshopWorker(seeds[0], {**env_kwargs, 'session_prefix': 'p0_'})
++        shared = first.env.unwrapped.server
++        self.envs = [first] + [WebshopWorker(s, {**env_kwargs, 'server': shared, 'session_prefix': f'p{k}_'})
++                               for k, s in enumerate(seeds[1:], 1)]
++
++    def call(self, i, method, *args):
++        return getattr(self.envs[i], method)(*args)
++
++
++class _PoolHandle:
++    """让池里的单个环境看起来像原来的一个 worker：handle.step.remote(a) -> pool.call.remote(i, 'step', a)。"""
++
++    def __init__(self, pool, i):
++        self._pool, self._i = pool, i
++
++    def __getattr__(self, name):
++        pool, i = self._pool, self._i
++
++        class _Method:
++            @staticmethod
++            def remote(*args):
++                return pool.call.remote(i, name, *args)
++        return _Method
++
++
+ # -----------------------------------------------------------------------------
+ # Vectorised Ray environment --------------------------------------------------
+ # -----------------------------------------------------------------------------
+@@ -117,11 +150,18 @@ class WebshopMultiProcessEnv(gym.Env):
+         self._env_kwargs = env_kwargs if env_kwargs is not None else {'observation_mode': 'text', 'num_products': None}
+ 
+         # -------------------------- Ray actors setup --------------------------
+-        env_worker = ray.remote(**resources_per_worker)(WebshopWorker)
+-        self._workers = []
+-        for i in range(self.num_processes):
+-            worker = env_worker.remote(seed + (i // self.group_n), self._env_kwargs)
+-            self._workers.append(worker)
++        self._env_kwargs = dict(self._env_kwargs)
++        per = int(self._env_kwargs.pop('envs_per_worker', 1) or 1)
++        seeds = [seed + (i // self.group_n) for i in range(self.num_processes)]
++        if per <= 1:
++            env_worker = ray.remote(**resources_per_worker)(WebshopWorker)
++            self._workers = [env_worker.remote(s, self._env_kwargs) for s in seeds]
++        else:  # 每 per 个环境共用一个进程和一份数据（WebshopWorkerPool）
++            pool_cls = ray.remote(**resources_per_worker)(WebshopWorkerPool)
++            self._workers = []
++            for start in range(0, self.num_processes, per):
++                pool = pool_cls.remote(seeds[start:start + per], self._env_kwargs)
++                self._workers += [_PoolHandle(pool, k) for k in range(len(seeds[start:start + per]))]
+ 
+         # Get goals from the first worker
+         goals_future = self._workers[0].get_goals.remote()
+@@ -224,8 +264,9 @@ class WebshopMultiProcessEnv(gym.Env):
+         # Wait for all workers to close
+         ray.get(close_futures)
+         
+-        # Kill all Ray actors
+-        for worker in self._workers:
++        # Kill all Ray actors（池模式下 worker 是 _PoolHandle，要关的是背后的池进程，每个只关一次）
++        actors = {id(w._pool): w._pool for w in self._workers if isinstance(w, _PoolHandle)}
++        for worker in (list(actors.values()) or self._workers):
+             ray.kill(worker)
+             
+         self._closed = True
 diff --git a/verl/trainer/config/ppo_trainer.yaml b/verl/trainer/config/ppo_trainer.yaml
-index d0f68ba..deee48f 100644
+index d0f68ba..64aaea1 100644
 --- a/verl/trainer/config/ppo_trainer.yaml
 +++ b/verl/trainer/config/ppo_trainer.yaml
-@@ -314,3 +314,4 @@ env:
+@@ -314,3 +314,5 @@ env:
    webshop:
      use_small: True
      human_goals: False
 +    graded_reward: False # 回合结束时奖励 = 10 × task score（pair-GRPO 实验 E1）
++    envs_per_worker: 1 # 每个 Ray 进程托管几个 WebShop 环境（共用数据，省内存；不改数学）
 diff --git a/verl/trainer/ppo/ray_trainer.py b/verl/trainer/ppo/ray_trainer.py
 index d85e23a..586cb1b 100644
 --- a/verl/trainer/ppo/ray_trainer.py
