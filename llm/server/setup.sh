@@ -2,7 +2,7 @@
 # 在一台单卡 SageMaker 空间上安装：verl-agent（固定提交）+ 我们的补丁 + WebShop 环境。可以重复运行。
 # 只有 $HOME 在重启后保留，所以 conda 环境和数据都放在 $HOME/pg 下。
 # 用法（在服务器上）：bash setup.sh <本仓库 llm 目录的路径>
-set -euo pipefail
+set -eo pipefail   # 不用 -u：conda 的 activate/deactivate 脚本（如 openjdk 的）会引用未定义变量
 LLM=${1:?需要本仓库 llm 目录的路径}
 ROOT=$HOME/pg
 COMMIT=20bd331
