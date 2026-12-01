@@ -28,14 +28,15 @@ NAME=${ARM}_s${SEED}
 OUT=$ROOT/runs/$NAME
 mkdir -p $OUT
 
-python3 -m examples.data_preprocess.prepare --mode text --train_data_size 16 --val_data_size 256 >/dev/null
+# 最终评测用 VAL_SIZE=VAL_BATCH=500：验证时从 500 个测试目标里无放回抽 VAL_BATCH 个，等于全部评测一遍
+python3 -m examples.data_preprocess.prepare --mode text --train_data_size 16 --val_data_size ${VAL_SIZE:-256} >/dev/null
 
 python3 -m verl.trainer.main_ppo \
     algorithm.adv_estimator=$ADV \
     data.train_files=$HOME/data/verl-agent/text/train.parquet \
     data.val_files=$HOME/data/verl-agent/text/test.parquet \
     data.train_batch_size=16 \
-    data.val_batch_size=128 \
+    data.val_batch_size=${VAL_BATCH:-128} \
     data.max_prompt_length=4096 \
     data.max_response_length=512 \
     data.filter_overlong_prompts=True \
