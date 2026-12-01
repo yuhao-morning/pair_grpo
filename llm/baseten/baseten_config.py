@@ -13,7 +13,7 @@ training_project = TrainingProject(
         compute=Compute(accelerator=AcceleratorSpec(accelerator="H100", count=1), cpu_count=8, memory="96Gi"),
         runtime=Runtime(
             start_commands=["bash job.sh"],
-            environment_variables={"PYTHONUNBUFFERED": "1", "TOKENIZERS_PARALLELISM": "false"},
+            environment_variables={"TOKENIZERS_PARALLELISM": "false"},
             checkpointing_config=CheckpointingConfig(enabled=False),
             cache_config=CacheConfig(enabled=False),
         ),
