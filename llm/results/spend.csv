@@ -5,5 +5,5 @@ space-2,ml.g6e.2xlarge,2.80,2026-11-19T12:02:06Z,2026-11-19T13:07:01Z,second sta
 space-3,ml.g6e.2xlarge,2.80,2026-11-19T13:16:34Z,2026-11-19T15:02:27Z,Phase 0 setup done; stopped by user before smoke test
 baseten:qvd5vrq,H100,6.50,2026-12-02T02:14:00Z,2026-12-02T02:39:17Z,smoke attempt 1: setup failed (nounset vs conda openjdk script)
 baseten:qvd5v9q,H100,6.50,2026-12-02T02:40:30Z,2026-12-02T03:16:55Z,smoke OK: setup 10 min; pool equivalence passed; 3 iters ~240 s each (+~235 s validation)
-baseten:qz28yeq,H100,6.50,2026-12-02T19:34:55Z,,Phase 0 gigpo_bin seed 0 (150 iters + eval 500x2)
-baseten:qj59k43,H100,6.50,2026-12-02T19:34:55Z,,Phase 0 grpo_bin seed 0 (150 iters + eval 500x2)
+baseten:qz28yeq,H100,6.50,2026-12-01T19:34:55Z,2026-12-02T04:54:56Z,Phase 0 gigpo_bin seed 0: eval 500x2 score 86.0 success 69.5%
+baseten:qj59k43,H100,6.50,2026-12-01T19:34:55Z,2026-12-02T05:11:56Z,Phase 0 grpo_bin seed 0: eval 500x2 score 81.0 success 65.3%
