@@ -4,6 +4,7 @@
 # 用法：bash run_webshop.sh <臂> <种子> [额外的 hydra 覆盖...]
 #   臂：gigpo_bin grpo_bin（Phase 0，二值奖励，复现公布数字）
 #       gigpo pair_gigpo pair_grpo grpo pair_step（E1，分级奖励）
+#       gigpo_g1 pair_gigpo_g1（事后新增，γ=1，见 prereg 偏差记录 D1）
 set -euo pipefail
 ARM=$1; SEED=$2; shift 2
 ROOT=$HOME/pg
@@ -14,6 +15,7 @@ ulimit -u 65536 || true
 CC=$(nvidia-smi --query-gpu=compute_cap --format=csv,noheader | head -1)
 [ "${CC%%.*}" -ge 10 ] || export VLLM_ATTENTION_BACKEND=XFORMERS
 
+GAMMA=0.95
 case $ARM in
   gigpo_bin)  ADV=gigpo;      GRADED=False ;;
   grpo_bin)   ADV=grpo;       GRADED=False ;;
@@ -22,6 +24,9 @@ case $ARM in
   pair_grpo)  ADV=pair_grpo;  GRADED=True ;;
   grpo)       ADV=grpo;       GRADED=True ;;
   pair_step)  ADV=pair_step;  GRADED=True ;;
+  # 事后新增（prereg 偏差记录 D1）：步级回报不打折扣
+  gigpo_g1)      ADV=gigpo;      GRADED=True; GAMMA=1.0 ;;
+  pair_gigpo_g1) ADV=pair_gigpo; GRADED=True; GAMMA=1.0 ;;
   *) echo "未知的臂 $ARM"; exit 1 ;;
 esac
 NAME=${ARM}_s${SEED}
@@ -67,7 +72,7 @@ python3 -m verl.trainer.main_ppo \
     actor_rollout_ref.actor.use_invalid_action_penalty=True \
     actor_rollout_ref.actor.invalid_action_penalty_coef=0.1 \
     algorithm.use_kl_in_reward=False \
-    algorithm.gamma=0.95 \
+    algorithm.gamma=$GAMMA \
     algorithm.gigpo.step_advantage_w=1.0 \
     algorithm.gigpo.mode=mean_norm \
     env.env_name=Webshop \
