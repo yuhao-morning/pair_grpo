@@ -39,4 +39,4 @@ baseten:wo94r7w,H100,6.50,2026-12-02T12:22:00Z,,E1-ext pair_gigpo_g1_s7
 baseten:wpemzzq,H100,6.50,2026-12-02T12:22:00Z,,E1-ext gigpo_g1_s8
 baseten:3y8rg4w,H100,6.50,2026-12-02T12:22:00Z,,E1-ext pair_gigpo_g1_s8
 baseten:3y8rrnw,H100,6.50,,,E1-ext gigpo_g1_s3 DEPLOY_FAILED (image unpack; infra rerun 1, not billed?)
-sagemaker:pg-smoke-12030055,ml.p5.4xlarge(spot),,2026-12-03T00:56:40Z,,smoke on SageMaker managed spot; cap $20
+sagemaker:pg-smoke-12030055,ml.p5.4xlarge(spot),,2026-12-03T00:56:40Z,2026-12-03T05:05:00Z,never got spot capacity in 4 h (MaxWaitTimeExceeded)
