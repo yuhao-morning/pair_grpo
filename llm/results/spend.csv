@@ -45,3 +45,4 @@ baseten:qvdnzjq,H100,6.50,2026-12-03T06:15:00Z,,E1-fill pair_gigpo_g1_s3 (max 4 
 baseten:q91x553,H100,6.50,2026-12-03T06:15:00Z,,E1-fill pair_grpo_s3 (max 4 concurrent)
 baseten:qe8el2q,H100,6.50,2026-12-03T06:15:00Z,,E1-fill pair_grpo_s4 (max 4 concurrent)
 sagemaker:pg-smoke-12030620,ml.p5.4xlarge(spot),,2026-12-03T06:20:00Z,,smoke retry, max wait 24 h; cap $20
+sagemaker:held-3,ml.p5.4xlarge(spot),,,,E1-fill pair_grpo_s5/gigpo_g1_s5/pair_gigpo_g1_s5 on AWS if smoke passes; cap $270 (user approved 2026-12-03)
