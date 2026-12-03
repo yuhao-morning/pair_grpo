@@ -7,3 +7,36 @@ baseten:qvd5vrq,H100,6.50,2026-12-02T02:14:00Z,2026-12-02T02:39:17Z,smoke attemp
 baseten:qvd5v9q,H100,6.50,2026-12-02T02:40:30Z,2026-12-02T03:16:55Z,smoke OK: setup 10 min; pool equivalence passed; 3 iters ~240 s each (+~235 s validation)
 baseten:qz28yeq,H100,6.50,2026-12-01T19:34:55Z,2026-12-02T04:54:56Z,Phase 0 gigpo_bin seed 0: eval 500x2 score 86.0 success 69.5%
 baseten:qj59k43,H100,6.50,2026-12-01T19:34:55Z,2026-12-02T05:11:56Z,Phase 0 grpo_bin seed 0: eval 500x2 score 81.0 success 65.3%
+baseten:wo9eozw,H100,6.50,2026-12-02T05:20:00Z,,E1-small gigpo_s1
+baseten:wnx944q,H100,6.50,2026-12-02T05:20:00Z,,E1-small pair_gigpo_s1
+baseten:wlo2dew,H100,6.50,2026-12-02T05:20:00Z,,E1-small gigpo_s2
+baseten:3y876lw,H100,6.50,2026-12-02T05:20:00Z,,E1-small pair_gigpo_s2
+baseten:wx78eyq,H100,6.50,2026-12-02T05:20:00Z,,E1-small gigpo_s3
+baseten:qvd4xrq,H100,6.50,2026-12-02T05:20:00Z,,E1-small pair_gigpo_s3
+baseten:qrrzm0q,H100,6.50,2026-12-02T05:20:00Z,,E1-small gigpo_s4
+baseten:qz2xrxq,H100,6.50,2026-12-02T05:20:00Z,,E1-small pair_gigpo_s4
+baseten:qj5m7p3,H100,6.50,2026-12-02T05:20:00Z,,E1-small gigpo_s5
+baseten:31nkr1w,H100,6.50,2026-12-02T05:20:00Z,,E1-small pair_gigpo_s5
+baseten:w5v88j3,H100,6.50,2026-12-02T12:22:00Z,,E1-ext gigpo_g1_s1
+baseten:qkkzzeq,H100,6.50,2026-12-02T12:22:00Z,,E1-ext pair_gigpo_g1_s1
+baseten:wo944nw,H100,6.50,2026-12-02T12:22:00Z,,E1-ext pair_grpo_s1
+baseten:wnxdd1q,H100,6.50,2026-12-02T12:22:00Z,,E1-ext gigpo_g1_s2
+baseten:wpemmlq,H100,6.50,2026-12-02T12:22:00Z,,E1-ext pair_gigpo_g1_s2
+baseten:wlojj2w,H100,6.50,2026-12-02T12:22:00Z,,E1-ext pair_grpo_s2
+baseten:,H100,6.50,2026-12-02T12:22:00Z,,E1-ext gigpo_g1_s3
+baseten:wx7vv0q,H100,6.50,2026-12-02T12:22:00Z,,E1-ext pair_gigpo_g1_s3
+baseten:q91ll03,H100,6.50,2026-12-02T12:22:00Z,,E1-ext pair_grpo_s3
+baseten:qe8gg1q,H100,6.50,2026-12-02T12:22:00Z,,E1-ext gigpo_g1_s4
+baseten:qvd99eq,H100,6.50,2026-12-02T12:22:00Z,,E1-ext pair_gigpo_g1_s4
+baseten:wx7vv7q,H100,6.50,2026-12-02T12:22:00Z,,E1-ext pair_grpo_s4
+baseten:qe8ggrq,H100,6.50,2026-12-02T12:22:00Z,,E1-ext gigpo_g1_s5
+baseten:qvd99jq,H100,6.50,2026-12-02T12:22:00Z,,E1-ext pair_gigpo_g1_s5
+baseten:qrr215q,H100,6.50,2026-12-02T12:22:00Z,,E1-ext pair_grpo_s5
+baseten:qz2z6kq,H100,6.50,2026-12-02T12:22:00Z,,E1-ext gigpo_g1_s6
+baseten:q0ojzmq,H100,6.50,2026-12-02T12:22:00Z,,E1-ext pair_gigpo_g1_s6
+baseten:w5v8mr3,H100,6.50,2026-12-02T12:22:00Z,,E1-ext gigpo_g1_s7
+baseten:wo94r7w,H100,6.50,2026-12-02T12:22:00Z,,E1-ext pair_gigpo_g1_s7
+baseten:wpemzzq,H100,6.50,2026-12-02T12:22:00Z,,E1-ext gigpo_g1_s8
+baseten:3y8rg4w,H100,6.50,2026-12-02T12:22:00Z,,E1-ext pair_gigpo_g1_s8
+baseten:3y8rrnw,H100,6.50,,,E1-ext gigpo_g1_s3 DEPLOY_FAILED (image unpack; infra rerun 1, not billed?)
+sagemaker:pg-smoke-12030055,ml.p5.4xlarge(spot),,2026-12-03T00:56:40Z,,smoke on SageMaker managed spot; cap $20
