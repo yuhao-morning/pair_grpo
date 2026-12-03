@@ -44,5 +44,8 @@ baseten:wx7xz7q,H100,6.50,2026-12-03T06:15:00Z,,E1-fill gigpo_g1_s3 (max 4 concu
 baseten:qvdnzjq,H100,6.50,2026-12-03T06:15:00Z,,E1-fill pair_gigpo_g1_s3 (max 4 concurrent)
 baseten:q91x553,H100,6.50,2026-12-03T06:15:00Z,,E1-fill pair_grpo_s3 (max 4 concurrent)
 baseten:qe8el2q,H100,6.50,2026-12-03T06:15:00Z,,E1-fill pair_grpo_s4 (max 4 concurrent)
-sagemaker:pg-smoke-12030620,ml.p5.4xlarge(spot),,2026-12-03T06:20:00Z,,smoke retry, max wait 24 h; cap $20
-sagemaker:held-3,ml.p5.4xlarge(spot),,,,E1-fill pair_grpo_s5/gigpo_g1_s5/pair_gigpo_g1_s5 on AWS if smoke passes; cap $270 (user approved 2026-12-03)
+sagemaker:pg-smoke-12030620,ml.p5.4xlarge(spot),,2026-12-03T06:20:00Z,2026-12-03T15:30:00Z,smoke retry: no spot capacity in 9 h, stopped by fallback
+sagemaker:held-3,ml.p5.4xlarge(spot),,,,never launched (AWS smoke got no capacity); moved to Baseten ($0)
+baseten:,H100,6.50,2026-12-03T15:31:00Z,,E1-fill pair_grpo_s5 q91yj93 (moved from AWS hold)
+baseten:,H100,6.50,2026-12-03T15:31:00Z,,E1-fill gigpo_g1_s5 qe8o65q (moved from AWS hold)
+baseten:,H100,6.50,2026-12-03T15:31:00Z,,E1-fill pair_gigpo_g1_s5 qvdj5gq (moved from AWS hold)
