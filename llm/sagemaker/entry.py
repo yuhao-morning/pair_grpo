@@ -1,3 +1,6 @@
-"""SageMaker 训练任务入口：sagemaker-training 工具包用 python 运行本文件，这里只转给 bash 脚本。"""
-import subprocess, sys
-sys.exit(subprocess.run(['bash', sys.argv[1] if len(sys.argv) > 1 and sys.argv[1].endswith('.sh') else 'smoke.sh']).returncode)
+"""SageMaker 训练任务入口：sagemaker-training 工具包用 python 运行本文件。
+有 job_args.json（臂和种子）就跑正式训练 train.sh，否则跑冒烟测试 smoke.sh。"""
+import os, subprocess, sys
+here = os.path.dirname(os.path.abspath(__file__))
+script = 'train.sh' if os.path.exists(os.path.join(here, 'job_args.json')) else 'smoke.sh'
+sys.exit(subprocess.run(['bash', os.path.join(here, script)]).returncode)
