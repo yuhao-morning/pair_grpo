@@ -49,3 +49,4 @@ sagemaker:held-3,ml.p5.4xlarge(spot),,,,never launched (AWS smoke got no capacit
 baseten:,H100,6.50,2026-12-03T15:31:00Z,,E1-fill pair_grpo_s5 q91yj93 (moved from AWS hold)
 baseten:,H100,6.50,2026-12-03T15:31:00Z,,E1-fill gigpo_g1_s5 qe8o65q (moved from AWS hold)
 baseten:,H100,6.50,2026-12-03T15:31:00Z,,E1-fill pair_gigpo_g1_s5 qvdj5gq (moved from AWS hold)
+sagemaker:pg-smoke-12040302,ml.p5.4xlarge(spot),,2026-12-04T03:02:00Z,,smoke retry 3, max wait 48 h; cap $20
