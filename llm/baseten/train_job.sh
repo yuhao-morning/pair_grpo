@@ -7,6 +7,7 @@ LLM=$PWD/llm
 export HOME=${HOME:-/root}
 ARM=$(python3 -c "import json;print(json.load(open('job_args.json'))['arm'])")
 SEED=$(python3 -c "import json;print(json.load(open('job_args.json'))['seed'])")
+CALIB=$(python3 -c "import json;print(int(json.load(open('job_args.json')).get('calib',0)))")
 NAME=${ARM}_s${SEED}; RUN=$HOME/pg/runs/$NAME
 OUT=${BT_CHECKPOINT_DIR:-$HOME/out}/$NAME; mkdir -p $OUT
 log () { echo "[$(date -u +%H:%M:%S)] $*" | tee -a $OUT/job.log; }
@@ -27,11 +28,20 @@ log "安装完成"
   echo "[进度 $(date -u +%H:%M)] $(echo "$last" | grep -o 'step:[0-9]*\|timing_s/step:[0-9.]*\|episode/success_rate:[0-9.]*\|episode/reward/mean:[0-9.-]*\|val/[^ ]*success_rate[^ ]*' | tr '\n' ' ')"
 done) &
 
-ENVS_PER_WORKER=16 SAVE_FREQ=150 bash $LLM/server/run_webshop.sh $ARM $SEED > $OUT/train_stdout.log 2>&1; rc=$?
+# 校准运行（prereg 偏差记录 D2 第 4 节）：每 50 步存检查点，结束后把第 50/150 步的模型权重（不含优化器）拷进持久存储
+SF=150; [ "$CALIB" = 1 ] && SF=50
+ENVS_PER_WORKER=16 SAVE_FREQ=$SF bash $LLM/server/run_webshop.sh $ARM $SEED > $OUT/train_stdout.log 2>&1; rc=$?
 cp $RUN/train.log $OUT/train.log 2>/dev/null
 log "训练退出码 $rc"
 [ $rc -eq 0 ] || { grep -E "Traceback|Error|out of memory" $OUT/train_stdout.log | tail -10; exit 1; }
 grep "val/" $OUT/train.log | tail -1 | tr ' ' '\n' | grep -E "^val/|^step:" | tee -a $OUT/job.log
+
+if [ "$CALIB" = 1 ]; then
+  for st in 50 150; do d=$(find $RUN -type d -path "*global_step_$st/actor" | head -1)
+    [ -n "$d" ] || { log "找不到第 $st 步检查点"; continue; }
+    mkdir -p $OUT/calib_ckpt/step$st && (cd $d && find . -type f ! -name 'optim*' -exec cp --parents {} $OUT/calib_ckpt/step$st/ \;) && log "已存第 $st 步检查点 $(du -sh $OUT/calib_ckpt/step$st | cut -f1)"
+  done
+fi
 
 # 最终评测：500 个测试目标全部各跑一遍，温度 0.4（val_kwargs，与训练脚本一致），共 2 遍（评测环境种子不同）
 for r in 1 2; do
