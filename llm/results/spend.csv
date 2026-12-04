@@ -50,7 +50,7 @@ baseten:,H100,6.50,2026-12-03T15:31:00Z,,E1-fill pair_grpo_s5 q91yj93 (moved fro
 baseten:,H100,6.50,2026-12-03T15:31:00Z,,E1-fill gigpo_g1_s5 qe8o65q (moved from AWS hold)
 baseten:,H100,6.50,2026-12-03T15:31:00Z,,E1-fill pair_gigpo_g1_s5 qvdj5gq (moved from AWS hold)
 sagemaker:pg-smoke-12040302,ml.p5.4xlarge(spot),,2026-12-04T03:02:00Z,,smoke retry 3, max wait 48 h; cap $20
-baseten gigpo_s6 q87x7pw,H100x1,6.50,2026-12-04T07:45Z,,D2 最小方案
-baseten pair_gigpo_g1_s6 32g5n0q,H100x1,6.50,2026-12-04T07:45Z,,D2 最小方案
-baseten gigpo_s7 q021k4w,H100x1,6.50,2026-12-04T07:45Z,,D2 最小方案
-baseten pair_gigpo_g1_s7 qkd9m9w,H100x1,6.50,2026-12-04T07:45Z,,D2 最小方案
+baseten:,H100,6.50,2026-12-04T07:45:00Z,,D2 gigpo_s6 q87x7pw
+baseten:,H100,6.50,2026-12-04T07:45:00Z,,D2 pair_gigpo_g1_s6 32g5n0q
+baseten:,H100,6.50,2026-12-04T07:45:00Z,,D2 gigpo_s7 q021k4w
+baseten:,H100,6.50,2026-12-04T07:45:00Z,,D2 pair_gigpo_g1_s7 qkd9m9w
