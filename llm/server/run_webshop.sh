@@ -5,6 +5,7 @@
 #   臂：gigpo_bin grpo_bin（Phase 0，二值奖励，复现公布数字）
 #       gigpo pair_gigpo pair_grpo grpo pair_step（E1，分级奖励）
 #       gigpo_g1 pair_gigpo_g1（事后新增，γ=1，见 prereg 偏差记录 D1）
+#       pair_gigpo_lex（事后新增，见 prereg_D4.md）
 set -euo pipefail
 ARM=$1; SEED=$2; shift 2
 ROOT=$HOME/pg
@@ -27,6 +28,8 @@ case $ARM in
   # 事后新增（prereg 偏差记录 D1）：步级回报不打折扣
   gigpo_g1)      ADV=gigpo;      GRADED=True; GAMMA=1.0 ;;
   pair_gigpo_g1) ADV=pair_gigpo; GRADED=True; GAMMA=1.0 ;;
+  # 事后新增（prereg D4）：字典序比较，先比不打折扣的结果，打平（差 ≤0.5）时步数少者胜 ±0.1
+  pair_gigpo_lex) ADV=pair_gigpo_lex; GRADED=True; GAMMA=1.0 ;;
   *) echo "未知的臂 $ARM"; exit 1 ;;
 esac
 NAME=${ARM}_s${SEED}

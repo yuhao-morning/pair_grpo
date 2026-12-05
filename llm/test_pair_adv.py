@@ -114,6 +114,37 @@ def test_critic_learns_bt_order():
     assert acc > 0.9, acc
 
 
+def test_lex_norm_by_hand():
+    g = pa.group_indices(np.zeros(3, dtype=int))
+    # 结果相同时步数少者 +λ；结果不同时照常 ±1
+    close(pa.lex_norm([10, 10, 5], [3, 4, 3], g, lam=0.1, eps=0.5), [0.55, 0.45, -1.0])
+    # 差在 eps 内算平局，由步数决定
+    g2 = pa.group_indices(np.zeros(2, dtype=int))
+    close(pa.lex_norm([10, 10.3], [5, 3], g2, lam=0.1, eps=0.5), [-0.1, 0.1])
+    # λ=0、eps=0 退化为 compare_norm
+    rng = np.random.default_rng(0)
+    x, k, u = rng.normal(size=40), rng.integers(1, 9, 40), rng.integers(0, 5, 40)
+    gg = pa.group_indices(u)
+    close(pa.lex_norm(x, k, gg, lam=0.0, eps=0.0), pa.compare_norm(x, gg))
+    # 组内和为 0（反对称）
+    A = pa.lex_norm(np.round(x), k, gg, lam=0.1, eps=0.5)
+    for idx in gg.values():
+        assert abs(A[idx].sum()) < 1e-9
+
+
+def test_traj_length_and_pair_gigpo_lex():
+    close(pa.traj_length(['a', 'a', 'b', 'a']), [3, 3, 1, 3])
+    # 一组两条轨迹，结果相同：短的（2 步）在回合项和锚步项上都赢 λ
+    uid = np.array([0, 0, 0, 0, 0]); traj = ['s', 's', 'l', 'l', 'l']
+    t = pa.turn_index(traj); L = pa.traj_length(traj)
+    R = np.full(5, 10.0); G = np.full(5, 10.0)
+    anc = np.array(['o0', 'o1', 'o0', 'o1', 'o2'], dtype=object)
+    A = pa.pair_gigpo_lex(R, G, uid, anc, L, t, lam=0.1, eps=0.5)
+    # 回合项：短轨迹样本对 4 个对手，其中 3 个来自长轨迹（各 +0.1），1 个同轨迹（平局且同长 0）→ 0.3/4
+    # 锚组 o0：短(剩 2) vs 长(剩 3) → 短 +0.1；o1：短(剩 1) vs 长(剩 2) → 短 +0.1；o2 单元素 0
+    close(A, [0.075 + 0.1, 0.075 + 0.1, -0.1 * 2 / 4 - 0.1, -0.1 * 2 / 4 - 0.1, -0.1 * 2 / 4])
+
+
 if __name__ == "__main__":
     tests = [(k, v) for k, v in globals().items() if k.startswith("test_")]
     for name, fn in tests:

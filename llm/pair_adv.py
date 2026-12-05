@@ -73,6 +73,37 @@ def pair_gigpo(R, G, uid, anchor_obs, w=1.0):
     return compare_norm(R, group_indices(uid)) + w * compare_norm(G, group_indices(uid, anchor_obs))
 
 
+def lex_norm(x, key, groups, lam=0.1, eps=0.5):
+    """字典序比较归一化：|x_i − x_j| > eps 时 sign(x_i − x_j)；否则视为打平，key 小者胜但只给 ±λ。
+    key 用剩余步数（或回合总步数）：结果相同时步数少者略好。单元素组为 0。（prereg D4，模拟见 sim_lex.py）"""
+    x = np.asarray(x, dtype=np.float64); key = np.asarray(key, dtype=np.float64)
+    A = np.zeros(len(x))
+    for idx in groups.values():
+        if len(idx) < 2:
+            continue
+        v, k = x[idx], key[idx]
+        d = v[:, None] - v[None, :]
+        c = np.where(np.abs(d) > eps, np.sign(d), -lam * np.sign(k[:, None] - k[None, :]))
+        A[idx] = c.sum(1) / (len(idx) - 1)
+    return A
+
+
+def pair_gigpo_lex(R, G, uid, anchor_obs, traj_len, turn_idx, lam=0.1, eps=0.5, w=1.0):
+    """pair_gigpo 的字典序版（γ=1 的 G）：回合项在组内按 (R, 回合总步数) 比较，步项在锚组里按 (G_t, 剩余步数) 比较。"""
+    traj_len = np.asarray(traj_len); rem = traj_len - np.asarray(turn_idx)
+    return (lex_norm(R, traj_len, group_indices(uid), lam, eps)
+            + w * lex_norm(G, rem, group_indices(uid, anchor_obs), lam, eps))
+
+
+def traj_length(traj_uid):
+    """每个步样本所在轨迹的总步数（必须在 adjust_batch / _balance_batch 之前调用，同 turn_index）。"""
+    traj_uid = np.asarray(traj_uid, dtype=object)
+    cnt = defaultdict(int)
+    for u in traj_uid:
+        cnt[u] += 1
+    return np.array([cnt[u] for u in traj_uid], dtype=np.int64)
+
+
 def pair_step(G, uid, t):
     """论文的逐步比较：同一组、同一回合序号（即 t 时刻仍在运行）的样本之间比较 G_t，没有回合项。"""
     return compare_norm(G, group_indices(uid, t))
