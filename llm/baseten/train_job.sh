@@ -8,10 +8,14 @@ export HOME=${HOME:-/root}
 ARM=$(python3 -c "import json;print(json.load(open('job_args.json'))['arm'])")
 SEED=$(python3 -c "import json;print(json.load(open('job_args.json'))['seed'])")
 CALIB=$(python3 -c "import json;print(int(json.load(open('job_args.json')).get('calib',0)))")
+# 环境：webshop（默认）或 alfworld（prereg D5）
+export PG_ENV=$(python3 -c "import json;print(json.load(open('job_args.json')).get('env','webshop'))")
+RUNSH=$LLM/server/run_$PG_ENV.sh; [ -f $RUNSH ] || { echo "没有 $RUNSH"; exit 1; }
+if [ $PG_ENV = alfworld ]; then EVAL_ENV='VAL_SIZE=256 VAL_BATCH=128'; else EVAL_ENV='ENVS_PER_WORKER=16 VAL_SIZE=500 VAL_BATCH=500'; fi
 NAME=${ARM}_s${SEED}; RUN=$HOME/pg/runs/$NAME
 OUT=${BT_CHECKPOINT_DIR:-$HOME/out}/$NAME; mkdir -p $OUT
 log () { echo "[$(date -u +%H:%M:%S)] $*" | tee -a $OUT/job.log; }
-log "臂 $ARM 种子 $SEED"; nvidia-smi --query-gpu=name,memory.total --format=csv,noheader; df -h / $HOME | tail -2
+log "环境 $PG_ENV 臂 $ARM 种子 $SEED"; nvidia-smi --query-gpu=name,memory.total --format=csv,noheader; df -h / $HOME | tail -2
 
 if ! command -v conda >/dev/null; then
   (apt-get update -qq && apt-get install -y -qq git curl unzip procps >/dev/null) || true
@@ -33,7 +37,13 @@ done) &
 SMOKE=$(python3 -c "import json;print(int(json.load(open('job_args.json')).get('smoke',0)))")
 if [ "$SMOKE" = 1 ]; then
   (eval "$(conda shell.bash hook)"; conda activate $HOME/pg/env; python $LLM/test_pair_adv.py 2>&1 | tail -2 | tee -a $OUT/job.log)
-  ENVS_PER_WORKER=16 SAVE_FREQ=-1 bash $LLM/server/run_webshop.sh $ARM $SEED trainer.total_epochs=3 > $OUT/train_stdout.log 2>&1; rc=$?
+  SSF=-1; [ $PG_ENV = alfworld ] && SSF=3   # ALFWorld 冒烟还要检查最终评测（从检查点 val_only），所以存第 3 步检查点
+  ENVS_PER_WORKER=16 SAVE_FREQ=$SSF bash $RUNSH $ARM $SEED trainer.total_epochs=3 > $OUT/train_stdout.log 2>&1; rc=$?
+  if [ $PG_ENV = alfworld ] && [ $rc -eq 0 ]; then
+    env $EVAL_ENV bash $RUNSH $ARM $SEED trainer.total_epochs=3 trainer.val_only=True trainer.val_before_train=True env.seed=$((SEED + 100)) > $OUT/eval1.log 2>&1
+    log "冒烟评测退出码 $?"
+    grep -A6 "Initial validation metrics" $OUT/eval1.log | tr ',' '\n' | grep -E "success_rate|episode_length|len_at_max" | tee -a $OUT/job.log
+  fi
   cp $RUN/train.log $OUT/train.log 2>/dev/null
   log "冒烟训练退出码 $rc"
   grep -oE "step:[0-9]+ |critic/advantages/(mean|max|min):[-0-9.e]+|episode/length/mean:[0-9.]+|episode/len_at_max_frac:[0-9.]+|val/episode_length/mean:[0-9.]+|val/len_at_max_frac:[0-9.]+" $OUT/train.log | tr '\n' ' ' | tee -a $OUT/job.log; echo
@@ -41,7 +51,7 @@ if [ "$SMOKE" = 1 ]; then
   log "结束"; exit $rc
 fi
 SF=150; [ "$CALIB" = 1 ] && SF=50
-ENVS_PER_WORKER=16 SAVE_FREQ=$SF bash $LLM/server/run_webshop.sh $ARM $SEED > $OUT/train_stdout.log 2>&1; rc=$?
+ENVS_PER_WORKER=16 SAVE_FREQ=$SF bash $RUNSH $ARM $SEED > $OUT/train_stdout.log 2>&1; rc=$?
 cp $RUN/train.log $OUT/train.log 2>/dev/null
 log "训练退出码 $rc"
 [ $rc -eq 0 ] || { grep -E "Traceback|Error|out of memory" $OUT/train_stdout.log | tail -10; exit 1; }
@@ -54,9 +64,10 @@ if [ "$CALIB" = 1 ]; then
   done
 fi
 
-# 最终评测：500 个测试目标全部各跑一遍，温度 0.4（val_kwargs，与训练脚本一致），共 2 遍（评测环境种子不同）
+# 最终评测，温度 0.4（val_kwargs，与训练脚本一致），共 2 遍（评测环境种子不同）。
+# WebShop：500 个测试目标全部各跑一遍；ALFWorld（prereg D5）：valid_seen 上 256 回合，分 2 批
 for r in 1 2; do
-  ENVS_PER_WORKER=16 VAL_SIZE=500 VAL_BATCH=500 bash $LLM/server/run_webshop.sh $ARM $SEED \
+  env $EVAL_ENV bash $RUNSH $ARM $SEED \
     trainer.val_only=True trainer.val_before_train=True env.seed=$((SEED + 100 * r)) > $OUT/eval$r.log 2>&1
   log "评测第 $r 遍退出码 $?"
   grep -A6 "Initial validation metrics" $OUT/eval$r.log | tr ',' '\n' | grep -E "success_rate|task_score|episode_length|len_at_max" | tee -a $OUT/job.log

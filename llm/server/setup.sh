@@ -1,9 +1,10 @@
 #!/bin/bash
-# 在一台单卡 SageMaker 空间上安装：verl-agent（固定提交）+ 我们的补丁 + WebShop 环境。可以重复运行。
+# 在一台单卡机器上安装：verl-agent（固定提交）+ 我们的补丁 + 环境（WebShop 或 ALFWorld，由 PG_ENV 选，默认 webshop）。可以重复运行。
 # 只有 $HOME 在重启后保留，所以 conda 环境和数据都放在 $HOME/pg 下。
 # 用法（在服务器上）：bash setup.sh <本仓库 llm 目录的路径>
 set -eo pipefail   # 不用 -u：conda 的 activate/deactivate 脚本（如 openjdk 的）会引用未定义变量
 LLM=${1:?需要本仓库 llm 目录的路径}
+PG_ENV=${PG_ENV:-webshop}
 ROOT=$HOME/pg
 COMMIT=20bd331
 mkdir -p $ROOT && cd $ROOT
@@ -17,10 +18,19 @@ git checkout -q -- .                       # 重装时先还原，补丁总是�
 git apply $LLM/verl_patch/pair.patch
 cp $LLM/pair_adv.py gigpo/pair_adv.py
 
-# 2. WebShop 的 conda 环境（verl-agent 要求 Python 3.10 单独一个环境）
+# 2. 环境的 conda 环境（verl-agent 要求 Python 3.10 单独一个环境）
 eval "$(conda shell.bash hook)"
 [ -d $ROOT/env ] || conda create -y -q -p $ROOT/env python=3.10
 conda activate $ROOT/env
+
+if [ "$PG_ENV" = alfworld ]; then
+# 2'. ALFWorld（prereg D5）：按 verl-agent README 的版本安装，数据放 $ROOT/alfworld_data（文本版只用 json 与 logic）
+  pip install -q gymnasium==0.29.1 stable-baselines3==2.6.0 alfworld
+  export ALFWORLD_DATA=$ROOT/alfworld_data
+  [ -d $ALFWORLD_DATA/json_2.1.1/valid_seen ] || alfworld-download -f
+  for d in json_2.1.1/train json_2.1.1/valid_seen logic; do [ -d $ALFWORLD_DATA/$d ] || { echo "ALFWorld 数据缺 $d"; exit 1; }; done
+  echo "ALFWorld 验证集游戏数 $(find $ALFWORLD_DATA/json_2.1.1/valid_seen -name 'game.tw-pddl' | wc -l)"
+else
 
 WS=$ROOT/verl-agent/agent_system/environments/env_package/webshop/webshop
 cd $WS
@@ -59,6 +69,7 @@ if [ "$(ls search_engine/indexes_1k 2>/dev/null | wc -l)" -lt 3 ]; then
   cd ..
 fi
 [ "$(ls search_engine/indexes_1k | wc -l)" -ge 3 ] || { echo "1k 检索索引没建好"; exit 1; }
+fi
 cd $ROOT/verl-agent
 
 # 3. 训练栈。H100/L40S 用 verl-agent README WebShop 一节的版本（torch 2.6 / cu124）；
@@ -86,6 +97,8 @@ else
 fi
 pip install -q --no-deps numpy==1.26.4   # 上面的安装可能又换了 numpy
 
-python -c "import numpy, spacy, torch, vllm, flash_attn; print('numpy', numpy.__version__, 'torch', torch.__version__, 'cuda', torch.cuda.is_available(), 'vllm', vllm.__version__)"
+[ "$PG_ENV" = alfworld ] && python -c "import alfworld, textworld; print('alfworld ok')"
+[ "$PG_ENV" = alfworld ] || python -c "import spacy"
+python -c "import numpy, torch, vllm, flash_attn; print('numpy', numpy.__version__, 'torch', torch.__version__, 'cuda', torch.cuda.is_available(), 'vllm', vllm.__version__)"
 python $LLM/test_pair_adv.py
 echo "安装完成"
