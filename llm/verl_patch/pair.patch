@@ -118,7 +118,7 @@ index d0f68ba..64aaea1 100644
 +    graded_reward: False # 回合结束时奖励 = 10 × task score（pair-GRPO 实验 E1）
 +    envs_per_worker: 1 # 每个 Ray 进程托管几个 WebShop 环境（共用数据，省内存；不改数学）
 diff --git a/verl/trainer/ppo/ray_trainer.py b/verl/trainer/ppo/ray_trainer.py
-index d85e23a..f7b1280 100644
+index d85e23a..972d2fa 100644
 --- a/verl/trainer/ppo/ray_trainer.py
 +++ b/verl/trainer/ppo/ray_trainer.py
 @@ -61,6 +61,7 @@ from verl.utils.torch_functional import masked_mean
@@ -155,7 +155,7 @@ index d85e23a..f7b1280 100644
 +        elif adv_estimator == AdvantageEstimator.PAIR_GIGPO_LEX:
 +            A = pair_adv.pair_gigpo_lex(R, data.batch['step_rewards'].cpu().numpy(), uid, data.non_tensor_batch['anchor_obs'],
 +                                        data.non_tensor_batch['traj_len'], data.non_tensor_batch['turn_idx'],
-+                                        lam=float(os.environ.get('PAIR_LEX_LAM', '0.1')), eps=float(os.environ.get('PAIR_LEX_EPS', '0.5')),
++                                        lam=float(os.environ.get('PAIR_LEX_LAM', '0.1')), eps=float(os.environ.get('PAIR_LEX_EPS', '1e-6')),
 +                                        w=step_advantage_w)
 +        else:
 +            A = pair_adv.pair_step(data.batch['step_rewards'].cpu().numpy(), uid, data.non_tensor_batch['turn_idx'])
@@ -179,7 +179,35 @@ index d85e23a..f7b1280 100644
          ]:
              self.use_critic = False
          else:
-@@ -1108,12 +1136,15 @@ class RayPPOTrainer:
+@@ -691,6 +719,7 @@ class RayPPOTrainer:
+         data_source_lst = []
+         tool_calling_list = []
+         traj_uid_list = []
++        ep_len_list = []   # pair-GRPO D4：评测时的回合长度（每条轨迹一个值）
+         success_rate_dict = {}
+ 
+         # Lists to collect samples for the table
+@@ -772,6 +801,7 @@ class RayPPOTrainer:
+             data_source_lst.append(test_batch.non_tensor_batch.get('data_source', ['unknown'] * reward_tensor.shape[0]))
+             tool_calling_list.append(test_output_gen_batch.non_tensor_batch['tool_callings'])
+             traj_uid_list.append(test_output_gen_batch.non_tensor_batch['traj_uid'])
++            ep_len_list.append(test_batch.non_tensor_batch['episode_lengths'])
+             # success rate
+             for k in test_batch.non_tensor_batch.keys():
+                 if 'success_rate' in k:
+@@ -823,6 +853,11 @@ class RayPPOTrainer:
+         for k, v in success_rate.items():
+             metric_dict[f'val/{k}'] = v
+ 
++        # pair-GRPO D4：评测回合长度与撞上限（= env.max_steps 步）的比例
++        ep_lens = np.concatenate(ep_len_list, axis=0)[unique_idx].astype(np.float64)
++        metric_dict['val/episode_length/mean'] = float(ep_lens.mean())
++        metric_dict['val/len_at_max_frac'] = float((ep_lens >= self.config.env.max_steps).mean())
++
+         return metric_dict
+ 
+     def init_workers(self):
+@@ -1108,12 +1143,15 @@ class RayPPOTrainer:
                      del batch
                      batch = gen_batch_output
  
@@ -196,3 +224,12 @@ index d85e23a..f7b1280 100644
                      
                      batch = adjust_batch(self.config, batch)
  
+@@ -1288,6 +1326,8 @@ class RayPPOTrainer:
+                 )
+                 # collect metrics
+                 metrics.update(compute_data_metrics(batch=batch, use_critic=self.use_critic))
++                _, _u = np.unique(batch.non_tensor_batch['traj_uid'], return_index=True)   # pair-GRPO D4：撞上限比例
++                metrics['episode/len_at_max_frac'] = float((batch.non_tensor_batch['episode_lengths'][_u] >= self.config.env.max_steps).mean())
+                 metrics.update(compute_timing_metrics(batch=batch, timing_raw=timing_raw))
+                 # TODO: implement actual tflpo and theoretical tflpo
+                 n_gpus = self.resource_pool_manager.get_n_gpus()

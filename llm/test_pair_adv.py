@@ -126,6 +126,8 @@ def test_lex_norm_by_hand():
     x, k, u = rng.normal(size=40), rng.integers(1, 9, 40), rng.integers(0, 5, 40)
     gg = pa.group_indices(u)
     close(pa.lex_norm(x, k, gg, lam=0.0, eps=0.0), pa.compare_norm(x, gg))
+    # 默认 eps：无效动作罚 0.1 仍是结果差（±1），只有完全相同的结果才由步数决定
+    close(pa.lex_norm([7.5, 7.4, 7.5], [3, 3, 5], {0: np.arange(3)}), [(1 + 0.1) / 2, -1.0, (1 - 0.1) / 2])
     # 组内和为 0（反对称）
     A = pa.lex_norm(np.round(x), k, gg, lam=0.1, eps=0.5)
     for idx in gg.values():

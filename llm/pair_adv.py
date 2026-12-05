@@ -73,8 +73,10 @@ def pair_gigpo(R, G, uid, anchor_obs, w=1.0):
     return compare_norm(R, group_indices(uid)) + w * compare_norm(G, group_indices(uid, anchor_obs))
 
 
-def lex_norm(x, key, groups, lam=0.1, eps=0.5):
+def lex_norm(x, key, groups, lam=0.1, eps=1e-6):
     """字典序比较归一化：|x_i − x_j| > eps 时 sign(x_i − x_j)；否则视为打平，key 小者胜但只给 ±λ。
+    eps 默认 1e-6 = 只有完全相同的结果才算平局（只容浮点误差）：WebShop 的分数由所买商品和选项唯一决定，
+    而无效动作罚 0.1 必须仍算结果差，否则会丢掉 pair_gigpo 对无效动作的 ±1 压力（prereg D4 第 2 节）。
     key 用剩余步数（或回合总步数）：结果相同时步数少者略好。单元素组为 0。（prereg D4，模拟见 sim_lex.py）"""
     x = np.asarray(x, dtype=np.float64); key = np.asarray(key, dtype=np.float64)
     A = np.zeros(len(x))
@@ -88,7 +90,7 @@ def lex_norm(x, key, groups, lam=0.1, eps=0.5):
     return A
 
 
-def pair_gigpo_lex(R, G, uid, anchor_obs, traj_len, turn_idx, lam=0.1, eps=0.5, w=1.0):
+def pair_gigpo_lex(R, G, uid, anchor_obs, traj_len, turn_idx, lam=0.1, eps=1e-6, w=1.0):
     """pair_gigpo 的字典序版（γ=1 的 G）：回合项在组内按 (R, 回合总步数) 比较，步项在锚组里按 (G_t, 剩余步数) 比较。"""
     traj_len = np.asarray(traj_len); rem = traj_len - np.asarray(turn_idx)
     return (lex_norm(R, traj_len, group_indices(uid), lam, eps)
