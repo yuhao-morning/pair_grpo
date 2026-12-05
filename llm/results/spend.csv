@@ -56,4 +56,8 @@ baseten:,H100,6.50,2026-12-04T07:45:00Z,,D2 gigpo_s7 q021k4w
 baseten:,H100,6.50,2026-12-04T07:45:00Z,,D2 pair_gigpo_g1_s7 qkd9m9w
 baseten:,H100,6.50,2026-12-04T14:47:00Z,,D2 gigpo_s8 w7nxldq
 baseten:,H100,6.50,2026-12-04T15:08:00Z,,D2 pair_gigpo_g1_s8 q87975w
-baseten:,H100,6.50,2026-12-05T04:50:00Z,,D4 smoke pair_gigpo_lex_s0 qkd888w
+baseten:,H100,6.50,2026-12-05T04:50:00Z,2026-12-05T05:17:00Z,D4 smoke pair_gigpo_lex_s0 qkd888w
+baseten:,H100,6.50,2026-12-05T05:18:00Z,,D4 pair_gigpo_lex_s1 q45k4y3 
+baseten:,H100,6.50,2026-12-05T05:18:00Z,,D4 pair_gigpo_lex_s2 q87k0yw 
+baseten:,H100,6.50,2026-12-05T05:18:00Z,,D4 pair_gigpo_lex_s3 32gk1vq 
+baseten:,H100,6.50,2026-12-05T05:18:00Z,,D4 pair_gigpo_lex_s4 q02yzmw 
