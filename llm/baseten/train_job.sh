@@ -29,6 +29,17 @@ log "安装完成"
 done) &
 
 # 校准运行（prereg 偏差记录 D2 第 4 节）：每 50 步存检查点，结束后把第 50/150 步的模型权重（不含优化器）拷进持久存储
+# 冒烟（prereg D4 第 3 节）：单元测试 + 3 次迭代，不存检查点、不评测；只看能跑、优势非零、新指标出现
+SMOKE=$(python3 -c "import json;print(int(json.load(open('job_args.json')).get('smoke',0)))")
+if [ "$SMOKE" = 1 ]; then
+  (eval "$(conda shell.bash hook)"; conda activate $HOME/pg/env; python $LLM/test_pair_adv.py 2>&1 | tail -2 | tee -a $OUT/job.log)
+  ENVS_PER_WORKER=16 SAVE_FREQ=-1 bash $LLM/server/run_webshop.sh $ARM $SEED trainer.total_epochs=3 > $OUT/train_stdout.log 2>&1; rc=$?
+  cp $RUN/train.log $OUT/train.log 2>/dev/null
+  log "冒烟训练退出码 $rc"
+  grep -oE "step:[0-9]+ |critic/advantages/(mean|max|min):[-0-9.e]+|episode/length/mean:[0-9.]+|episode/len_at_max_frac:[0-9.]+|val/episode_length/mean:[0-9.]+|val/len_at_max_frac:[0-9.]+" $OUT/train.log | tr '\n' ' ' | tee -a $OUT/job.log; echo
+  grep -E "Traceback|Error" $OUT/train_stdout.log | tail -5 | tee -a $OUT/job.log
+  log "结束"; exit $rc
+fi
 SF=150; [ "$CALIB" = 1 ] && SF=50
 ENVS_PER_WORKER=16 SAVE_FREQ=$SF bash $LLM/server/run_webshop.sh $ARM $SEED > $OUT/train_stdout.log 2>&1; rc=$?
 cp $RUN/train.log $OUT/train.log 2>/dev/null
@@ -48,6 +59,6 @@ for r in 1 2; do
   ENVS_PER_WORKER=16 VAL_SIZE=500 VAL_BATCH=500 bash $LLM/server/run_webshop.sh $ARM $SEED \
     trainer.val_only=True trainer.val_before_train=True env.seed=$((SEED + 100 * r)) > $OUT/eval$r.log 2>&1
   log "评测第 $r 遍退出码 $?"
-  grep -A3 "Initial validation metrics" $OUT/eval$r.log | tr ',' '\n' | grep -E "success_rate|task_score" | tee -a $OUT/job.log
+  grep -A6 "Initial validation metrics" $OUT/eval$r.log | tr ',' '\n' | grep -E "success_rate|task_score|episode_length|len_at_max" | tee -a $OUT/job.log
 done
 log "结束"
