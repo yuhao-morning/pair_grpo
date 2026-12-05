@@ -1,4 +1,4 @@
-# prereg D5（草稿，2026-12-06，待批准费用上限后冻结；冻结前不跑任何 ALFWorld 运行）：在 ALFWorld 上独立检验 pair_gigpo_lex
+# prereg D5（冻结于 2026-12-06，用户批准费用上限 $2,000；在任何 ALFWorld 运行之前）：在 ALFWorld 上独立检验 pair_gigpo_lex
 
 ## 1. 目的与诚实声明
 
@@ -10,7 +10,7 @@ D5 在一个**从未跑过**的环境上做独立检验：本项目此前没有�
 ## 2. 设置（取自 verl-agent 20bd331 `examples/gigpo_trainer/run_alfworld.sh`，不改）
 
 - ALFWorld 文本版（AlfredTWEnv），Qwen2.5-1.5B-Instruct，150 次迭代，16 组 × 8，`max_steps=50`，lr 1e-6，KL 0.01，无效动作罚 0.1，奖励 = 10 × 是否成功。
-- 与官方脚本仅有的差别（和 WebShop 相同的工程改动）：单张 H100（`n_gpus_per_node=1`，`tensor_model_parallel_size=1`），logger 只用 console，结束时存检查点用于评测。
+- 与官方脚本仅有的差别（和 WebShop 相同的工程改动）：单张 H100（`n_gpus_per_node=1`，`tensor_model_parallel_size=1`，vLLM 显存比例 0.4），logger 只用 console，结束时存检查点用于评测；单卡显存所限，`ppo_micro_batch_size_per_gpu` 与两个 `log_prob_micro_batch_size_per_gpu` 从 32 改为 16（只改梯度累积的切分，`ppo_mini_batch_size=256` 不变，不改数学）。
 - 两个臂：
   - **gigpo**：官方设置原样（γ = 0.95，`mode=mean_std_norm`，即论文的 GiGPO w/ std）。
   - **pair_gigpo_lex**：与 D4 相同——γ = 1；回合项组内按（R，回合总步数）比较、步项锚组内按（G_t，剩余步数）比较；|Δ| > ε 取 sign，否则步数少者 ±λ；**λ = 0.1，ε = 1e-6**；`step_advantage_w = 1`；按批标准差缩放。代码 `pair_adv.pair_gigpo_lex`，补丁 `verl_patch/pair.patch`，不改。
@@ -18,7 +18,7 @@ D5 在一个**从未跑过**的环境上做独立检验：本项目此前没有�
 
 ## 3. 评测与主指标
 
-- 每次运行结束后，用第 150 步检查点在 `eval_in_distribution`（valid_seen，140 个游戏，verl-agent 默认验证集）上评测 **2 遍 × 256 回合**，温度 0.4（官方 `val_kwargs`），两遍的环境种子不同（`env.seed = 种子 + 100 × 遍数`，与 WebShop 相同）。
+- 每次运行结束后，用第 150 步检查点在 `eval_in_distribution`（valid_seen，140 个游戏，verl-agent 默认验证集）上评测 **2 遍 × 256 回合**（每遍 256 个验证样本，分 2 批、每批 128 个并行环境，以控制内存），温度 0.4（官方 `val_kwargs`），两遍的环境种子不同（`env.seed = 种子 + 100 × 遍数`，与 WebShop 相同）。
 - **主指标：** 两遍的平均成功率 ×100。
 - 另记：各子任务成功率、评测回合长度、撞 50 步上限的比例（`val/len_at_max_frac`）、训练第 100–150 步平均回合长度。
 
