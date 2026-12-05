@@ -1,12 +1,12 @@
 \documentclass{article}
-% ICML submission version. Style: icml2026.sty as placeholder until the ICML 2027 kit is released.
+% ICML 2027 submission version.
 \usepackage[T1]{fontenc}
 \usepackage{microtype}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{hyperref}
 \newcommand{\theHalgorithm}{\arabic{algorithm}}
-\usepackage{icml2026}
+\usepackage{icml2027}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{xcolor}
 \usepackage{adjustbox}
@@ -301,14 +301,14 @@ No difference between per-step comparisons and GRPO is significant on any enviro
 
 \subsection{Per-step credit from a comparison-trained critic}
 \label{sec:exp-critic}
-\begin{table}[h]
+\begin{table*}[t]
 \centering
 \caption{Final return, 3M steps, 10 seeds. PPO and GiGPO use scalar rewards; the remaining four columns use comparisons only. Pre-registered: the critic variant beats the critic-free one on HalfCheetah ($p=0.013$; Hopper not significant); the model-only and doubly robust variants do not beat it.}
 \label{tab:critic}
 \small
 \setlength{\tabcolsep}{4pt}
 \adjustbox{max width=\linewidth}{\input{tables/critic}}
-\end{table}
+\end{table*}
 The critic variant is significantly better than the critic-free update on HalfCheetah ($p=0.013$, AUC $p=0.006$) and has the smallest seed-to-seed spread on Hopper, where the difference is not significant. Letting the learned model supply the advantage directly ($Q(s,a)-\E_{a'}Q(s,a')$, ``model-only'') learns fastest for about 1.2M steps and then degrades steadily while the critic's pairwise accuracy stays constant at about 0.67: the policy exploits errors of the critic along the action dimension, which pairwise accuracy between states does not measure. A doubly robust combination that keeps the observed comparison as a correction does not degrade but is not better than the state-ranker critic; an ablation attributes this to the critic type (a state value obtained by averaging a learned $Q$ over actions is a worse baseline than a directly learned $V$). GiGPO's anchor-state grouping finds repeated states only at the shared initial state in continuous control and reduces to trajectory-level grouping. Every comparison-only variant remains about $2\times$ below PPO on HalfCheetah.
 
 \subsection{Comparison with learning a reward model, and with trajectory-level win rate}
@@ -445,7 +445,7 @@ At a similar budget, comparing all pairs at a few time points is far better than
 \section*{Impact Statement}
 This paper presents work whose goal is to advance the field of Machine Learning. There are many potential societal consequences of our work, none which we feel must be specifically highlighted here.
 
-\bibliographystyle{icml2026}
+\bibliographystyle{icml2027}
 \bibliography{refs}
 
 \clearpage
