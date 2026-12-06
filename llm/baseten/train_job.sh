@@ -18,7 +18,7 @@ log () { echo "[$(date -u +%H:%M:%S)] $*" | tee -a $OUT/job.log; }
 log "环境 $PG_ENV 臂 $ARM 种子 $SEED"; nvidia-smi --query-gpu=name,memory.total --format=csv,noheader; df -h / $HOME | tail -2
 
 if ! command -v conda >/dev/null; then
-  (apt-get update -qq && apt-get install -y -qq git curl unzip procps >/dev/null) || true
+  (apt-get update -qq && apt-get install -y -qq git curl unzip procps build-essential >/dev/null) || true   # build-essential：ALFWorld 依赖的 jericho 要现场编译
   curl -sSL -o /tmp/mf.sh https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Linux-x86_64.sh
   bash /tmp/mf.sh -b -p $HOME/miniforge >/dev/null
   export PATH=$HOME/miniforge/bin:$PATH
