@@ -65,5 +65,11 @@ baseten:,H100,6.50,2026-12-05T13:11:00Z,2026-12-05T20:54:00Z,D4 pair_gigpo_lex_s
 baseten:,H100,6.50,2026-12-05T13:11:00Z,2026-12-05T21:31:00Z,D4 pair_gigpo_lex_s6 w7n026q 
 baseten:,H100,6.50,2026-12-05T13:11:00Z,2026-12-05T21:58:00Z,D4 pair_gigpo_lex_s7 wxxv07w 
 baseten:,H100,6.50,2026-12-05T13:42:00Z,2026-12-05T22:04:00Z,D4 pair_gigpo_lex_s8 w7n06oq
-baseten:,H100,6.50,2026-12-05T23:15:00Z,,D5 smoke alf_gigpo qj12r4q
-baseten:,H100,6.50,2026-12-05T23:16:00Z,,D5 smoke alf_pair_gigpo_lex wd9j4e3
+baseten:,H100,6.50,2026-12-05T23:15:00Z,2026-12-05T23:21:29Z,D5 smoke alf_gigpo qj12r4q (failed: no make)
+baseten:,H100,6.50,2026-12-05T23:16:00Z,2026-12-05T23:21:06Z,D5 smoke alf_pair_gigpo_lex wd9j4e3 (failed: no make)
+baseten:,H100,6.50,2026-12-05T23:21:20Z,2026-12-05T23:24:16Z,D5 smoke alf_gigpo retry w7nl20q (failed: no make)
+baseten:,H100,6.50,2026-12-06T00:55:18Z,2026-12-06T03:05:59Z,D5 smoke alf_gigpo qr6ydvq (stopped: no training step after 2h)
+baseten:,H100,6.50,2026-12-06T00:55:28Z,2026-12-06T03:05:56Z,D5 smoke alf_pair_gigpo_lex qzejp8q (stopped: no training step after 2h)
+baseten:,H100,6.50,2026-12-06T03:09:00Z,2026-12-06T03:26:35Z,D5 smoke alf_gigpo diag wd9m1k3 (stopped: Ray CPU deadlock)
+baseten:,H100,6.50,2026-12-06T03:51:00Z,2026-12-06T03:51:00Z,D5 smoke alf_gigpo wn8xr0w (stopped by user request)
+baseten:,H100,6.50,2026-12-06T03:54:00Z,2026-12-06T04:57:16Z,D5 smoke alf_gigpo qee855q (ray_init.num_cpus=64; passed)

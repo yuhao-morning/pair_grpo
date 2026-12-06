@@ -26,7 +26,11 @@ mkdir -p $OUT
 # 训练中的验证：官方 128 个；最终评测用 VAL_SIZE=256、VAL_BATCH=128（分 2 批）
 python3 -m examples.data_preprocess.prepare --mode text --train_data_size 16 --val_data_size ${VAL_SIZE:-128} >/dev/null
 
+# ALFWorld 每个环境一个 Ray actor（训练 128 + 验证 128，各 0.1 CPU = 25.6），超过 Ray 在 Baseten 容器里检测到的 CPU 数会死锁；
+# 显式给 Ray 足够的逻辑 CPU（只影响调度记账，不改数学）。cgroup 配额打出来备查。
+echo "cgroup cpu.max: $(cat /sys/fs/cgroup/cpu.max 2>/dev/null)  nproc: $(nproc)" | tee -a $OUT/train.log
 python3 -m verl.trainer.main_ppo \
+    ray_init.num_cpus=${RAY_CPUS:-64} \
     algorithm.adv_estimator=$ADV \
     data.train_files=$HOME/data/verl-agent/text/train.parquet \
     data.val_files=$HOME/data/verl-agent/text/test.parquet \
