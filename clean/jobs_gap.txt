@@ -1,0 +1,80 @@
+--env HalfCheetah-v4 --algo grpo_step --seed 1 --steps 3000000 --out results/gap
+--env HalfCheetah-v4 --algo gmean_step --seed 1 --steps 3000000 --out results/gap
+--env HalfCheetah-v4 --algo ppo --lam 1.0 --tag lam1 --seed 1 --steps 3000000 --out results/gap
+--env HalfCheetah-v4 --algo ppo --seed 1 --steps 3000000 --out results/gap
+--env HalfCheetah-v4 --algo grpo_step --seed 2 --steps 3000000 --out results/gap
+--env HalfCheetah-v4 --algo gmean_step --seed 2 --steps 3000000 --out results/gap
+--env HalfCheetah-v4 --algo ppo --lam 1.0 --tag lam1 --seed 2 --steps 3000000 --out results/gap
+--env HalfCheetah-v4 --algo ppo --seed 2 --steps 3000000 --out results/gap
+--env HalfCheetah-v4 --algo grpo_step --seed 3 --steps 3000000 --out results/gap
+--env HalfCheetah-v4 --algo gmean_step --seed 3 --steps 3000000 --out results/gap
+--env HalfCheetah-v4 --algo ppo --lam 1.0 --tag lam1 --seed 3 --steps 3000000 --out results/gap
+--env HalfCheetah-v4 --algo ppo --seed 3 --steps 3000000 --out results/gap
+--env HalfCheetah-v4 --algo grpo_step --seed 4 --steps 3000000 --out results/gap
+--env HalfCheetah-v4 --algo gmean_step --seed 4 --steps 3000000 --out results/gap
+--env HalfCheetah-v4 --algo ppo --lam 1.0 --tag lam1 --seed 4 --steps 3000000 --out results/gap
+--env HalfCheetah-v4 --algo ppo --seed 4 --steps 3000000 --out results/gap
+--env HalfCheetah-v4 --algo grpo_step --seed 5 --steps 3000000 --out results/gap
+--env HalfCheetah-v4 --algo gmean_step --seed 5 --steps 3000000 --out results/gap
+--env HalfCheetah-v4 --algo ppo --lam 1.0 --tag lam1 --seed 5 --steps 3000000 --out results/gap
+--env HalfCheetah-v4 --algo ppo --seed 5 --steps 3000000 --out results/gap
+--env HalfCheetah-v4 --algo grpo_step --seed 6 --steps 3000000 --out results/gap
+--env HalfCheetah-v4 --algo gmean_step --seed 6 --steps 3000000 --out results/gap
+--env HalfCheetah-v4 --algo ppo --lam 1.0 --tag lam1 --seed 6 --steps 3000000 --out results/gap
+--env HalfCheetah-v4 --algo ppo --seed 6 --steps 3000000 --out results/gap
+--env HalfCheetah-v4 --algo grpo_step --seed 7 --steps 3000000 --out results/gap
+--env HalfCheetah-v4 --algo gmean_step --seed 7 --steps 3000000 --out results/gap
+--env HalfCheetah-v4 --algo ppo --lam 1.0 --tag lam1 --seed 7 --steps 3000000 --out results/gap
+--env HalfCheetah-v4 --algo ppo --seed 7 --steps 3000000 --out results/gap
+--env HalfCheetah-v4 --algo grpo_step --seed 8 --steps 3000000 --out results/gap
+--env HalfCheetah-v4 --algo gmean_step --seed 8 --steps 3000000 --out results/gap
+--env HalfCheetah-v4 --algo ppo --lam 1.0 --tag lam1 --seed 8 --steps 3000000 --out results/gap
+--env HalfCheetah-v4 --algo ppo --seed 8 --steps 3000000 --out results/gap
+--env HalfCheetah-v4 --algo grpo_step --seed 9 --steps 3000000 --out results/gap
+--env HalfCheetah-v4 --algo gmean_step --seed 9 --steps 3000000 --out results/gap
+--env HalfCheetah-v4 --algo ppo --lam 1.0 --tag lam1 --seed 9 --steps 3000000 --out results/gap
+--env HalfCheetah-v4 --algo ppo --seed 9 --steps 3000000 --out results/gap
+--env HalfCheetah-v4 --algo grpo_step --seed 10 --steps 3000000 --out results/gap
+--env HalfCheetah-v4 --algo gmean_step --seed 10 --steps 3000000 --out results/gap
+--env HalfCheetah-v4 --algo ppo --lam 1.0 --tag lam1 --seed 10 --steps 3000000 --out results/gap
+--env HalfCheetah-v4 --algo ppo --seed 10 --steps 3000000 --out results/gap
+--env Hopper-v4 --algo grpo_step --seed 1 --steps 3000000 --out results/gap
+--env Hopper-v4 --algo gmean_step --seed 1 --steps 3000000 --out results/gap
+--env Hopper-v4 --algo ppo --lam 1.0 --tag lam1 --seed 1 --steps 3000000 --out results/gap
+--env Hopper-v4 --algo ppo --seed 1 --steps 3000000 --out results/gap
+--env Hopper-v4 --algo grpo_step --seed 2 --steps 3000000 --out results/gap
+--env Hopper-v4 --algo gmean_step --seed 2 --steps 3000000 --out results/gap
+--env Hopper-v4 --algo ppo --lam 1.0 --tag lam1 --seed 2 --steps 3000000 --out results/gap
+--env Hopper-v4 --algo ppo --seed 2 --steps 3000000 --out results/gap
+--env Hopper-v4 --algo grpo_step --seed 3 --steps 3000000 --out results/gap
+--env Hopper-v4 --algo gmean_step --seed 3 --steps 3000000 --out results/gap
+--env Hopper-v4 --algo ppo --lam 1.0 --tag lam1 --seed 3 --steps 3000000 --out results/gap
+--env Hopper-v4 --algo ppo --seed 3 --steps 3000000 --out results/gap
+--env Hopper-v4 --algo grpo_step --seed 4 --steps 3000000 --out results/gap
+--env Hopper-v4 --algo gmean_step --seed 4 --steps 3000000 --out results/gap
+--env Hopper-v4 --algo ppo --lam 1.0 --tag lam1 --seed 4 --steps 3000000 --out results/gap
+--env Hopper-v4 --algo ppo --seed 4 --steps 3000000 --out results/gap
+--env Hopper-v4 --algo grpo_step --seed 5 --steps 3000000 --out results/gap
+--env Hopper-v4 --algo gmean_step --seed 5 --steps 3000000 --out results/gap
+--env Hopper-v4 --algo ppo --lam 1.0 --tag lam1 --seed 5 --steps 3000000 --out results/gap
+--env Hopper-v4 --algo ppo --seed 5 --steps 3000000 --out results/gap
+--env Hopper-v4 --algo grpo_step --seed 6 --steps 3000000 --out results/gap
+--env Hopper-v4 --algo gmean_step --seed 6 --steps 3000000 --out results/gap
+--env Hopper-v4 --algo ppo --lam 1.0 --tag lam1 --seed 6 --steps 3000000 --out results/gap
+--env Hopper-v4 --algo ppo --seed 6 --steps 3000000 --out results/gap
+--env Hopper-v4 --algo grpo_step --seed 7 --steps 3000000 --out results/gap
+--env Hopper-v4 --algo gmean_step --seed 7 --steps 3000000 --out results/gap
+--env Hopper-v4 --algo ppo --lam 1.0 --tag lam1 --seed 7 --steps 3000000 --out results/gap
+--env Hopper-v4 --algo ppo --seed 7 --steps 3000000 --out results/gap
+--env Hopper-v4 --algo grpo_step --seed 8 --steps 3000000 --out results/gap
+--env Hopper-v4 --algo gmean_step --seed 8 --steps 3000000 --out results/gap
+--env Hopper-v4 --algo ppo --lam 1.0 --tag lam1 --seed 8 --steps 3000000 --out results/gap
+--env Hopper-v4 --algo ppo --seed 8 --steps 3000000 --out results/gap
+--env Hopper-v4 --algo grpo_step --seed 9 --steps 3000000 --out results/gap
+--env Hopper-v4 --algo gmean_step --seed 9 --steps 3000000 --out results/gap
+--env Hopper-v4 --algo ppo --lam 1.0 --tag lam1 --seed 9 --steps 3000000 --out results/gap
+--env Hopper-v4 --algo ppo --seed 9 --steps 3000000 --out results/gap
+--env Hopper-v4 --algo grpo_step --seed 10 --steps 3000000 --out results/gap
+--env Hopper-v4 --algo gmean_step --seed 10 --steps 3000000 --out results/gap
+--env Hopper-v4 --algo ppo --lam 1.0 --tag lam1 --seed 10 --steps 3000000 --out results/gap
+--env Hopper-v4 --algo ppo --seed 10 --steps 3000000 --out results/gap

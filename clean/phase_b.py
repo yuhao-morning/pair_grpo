@@ -36,7 +36,7 @@ from torch.distributions import Categorical, Normal
 
 torch.set_num_threads(1)
 
-ALGOS = ["ppo", "grpo_traj", "pair_traj", "grpo_step", "pair_step", "soft_step", "softz_step", "tie_step", "gigpo", "pcrit_res", "pcrit_q", "pcrit_resq", "pcrit_dr", "rm_ppo", "spo"]
+ALGOS = ["ppo", "grpo_traj", "pair_traj", "grpo_step", "gmean_step", "pair_step", "soft_step", "softz_step", "tie_step", "gigpo", "pcrit_res", "pcrit_q", "pcrit_resq", "pcrit_dr", "rm_ppo", "spo"]
 CRITIC_ALGOS = ("ppo", "rm_ppo", "spo")   # 用 critic + GAE 的方法
 
 
@@ -427,6 +427,9 @@ def main():
                 adv = np.repeat(pair_matrix(Utot[:, None], np.ones((a.K, 1), bool), a.flip, rng), T, 1)
             elif a.algo == "grpo_step":
                 adv = zscore_masked(U, mask)
+            elif a.algo == "gmean_step":   # gap 实验：减同组同 t 均值，不除 sd（之后同样除批次 sd）
+                n_ = mask.sum(0)
+                adv = np.where((n_ > 1) & mask, U - (U * mask).sum(0) / np.maximum(n_, 1), 0.0)
             elif a.algo == "pair_step" and a.judge:
                 adv = np.zeros((a.K, T))   # 批次收集完后由裁判标签填
             elif a.algo == "pair_step" and a.noise == "iid" and full_budget:
