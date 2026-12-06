@@ -1,0 +1,18 @@
+== HalfCheetah-v4
+  grpo_step   n=10  final    1622 ±   291   AUC     739
+  gmean_step  n=10  final    1798 ±   777   AUC     809
+  ppo_lam1    n=10  final    2928 ±   963   AUC    1395
+  ppo         n=10  final    4488 ±  1434   AUC    2605
+  S1 sd 归一化: 差    +176（占总差距 +6%）  p=0.5156  Holm 0.5156  [主检验]
+  S2 基线类型: 差   +1130（占总差距 +39%）  p=0.0101  Holm 0.0303  [主检验]
+  S3 自举: 差   +1560（占总差距 +54%）  p=0.0116  Holm 0.0303  [主检验]
+  总差距 ppo − grpo_step = +2866
+== Hopper-v4
+  grpo_step   n=10  final    1914 ±   582   AUC    1226
+  gmean_step  n=10  final    1651 ±   418   AUC    1120
+  ppo_lam1    n=10  final    2018 ±   506   AUC    1744
+  ppo         n=10  final    1761 ±   422   AUC    1504
+  S1 sd 归一化: 差    -263（占总差距 +172%）  p=0.2629  Holm 0.4692  [描述]
+  S2 基线类型: 差    +366（占总差距 -239%）  p=0.0954  Holm 0.2863  [描述]
+  S3 自举: 差    -257（占总差距 +167%）  p=0.2346  Holm 0.4692  [描述]
+  总差距 ppo − grpo_step = -153
