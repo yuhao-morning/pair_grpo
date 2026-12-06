@@ -1,0 +1,10 @@
+\begin{tabular}{lccc}
+\toprule
+ & HalfCheetah & step: gain (share), $p_{\text{Holm}}$ & Hopper \\
+\midrule
+GRPO (z-score per $t$) & $1622\pm208$ & --- & $1914\pm417$ \\
+group mean, no per-$t$ sd & $1798\pm556$ & $+176$ (6\%), $0.516$ & $1651\pm299$ \\
+learned $V(s)$ baseline, $\lambda=1$ & $2928\pm689$ & $+1130$ (39\%), $0.030$ & $2018\pm362$ \\
+PPO (GAE, $\lambda=0.95$) & $4488\pm1026$ & $+1560$ (54\%), $0.030$ & $1761\pm302$ \\
+\bottomrule
+\end{tabular}

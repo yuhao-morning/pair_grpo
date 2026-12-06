@@ -354,6 +354,26 @@ write("app_noise_acrobot", r"""\begin{tabular}{lccccc}
 \midrule
 """ + "\n".join(al) + "\n\\bottomrule\n\\end{tabular}\n")
 
+# GRPO → PPO 差距的分解（gap_prereg.md）：沿一条路径逐项替换，相邻对比 Welch + Holm（3 个，HalfCheetah）
+GA = [("grpo_step", "GRPO (z-score per $t$)"), ("gmean_step", "group mean, no per-$t$ sd"),
+      ("ppo_lam1", "learned $V(s)$ baseline, $\\lambda=1$"), ("ppo", "PPO (GAE, $\\lambda=0.95$)")]
+GR = {e: {m: runs("results/gap", e, m, S10, 3e6) for m, _ in GA} for e in ("HalfCheetah-v4", "Hopper-v4")}
+hc = {m: np.array([r["final"] for r in GR["HalfCheetah-v4"][m]]) for m, _ in GA}
+tot = hc["ppo"].mean() - hc["grpo_step"].mean()
+ps = [stats.ttest_ind(hc[b], hc[a], equal_var=False).pvalue for (a, _), (b, _) in zip(GA, GA[1:])]
+order = np.argsort(ps); adj = np.empty(3); run_ = 0
+for r_, i in enumerate(order):
+    run_ = max(run_, (3 - r_) * ps[i]); adj[i] = min(1.0, run_)
+gl = []
+for k, (m, lab) in enumerate(GA):
+    step_ = "---" if k == 0 else f"${hc[m].mean() - hc[GA[k - 1][0]].mean():+.0f}$ ({(hc[m].mean() - hc[GA[k - 1][0]].mean()) / tot:.0%}), ${adj[k - 1]:.3f}$".replace("%", "\\%")
+    gl.append(f"{lab} & {fmt(GR['HalfCheetah-v4'][m])} & {step_} & {fmt(GR['Hopper-v4'][m])} \\\\")
+write("app_gap", r"""\begin{tabular}{lccc}
+\toprule
+ & HalfCheetah & step: gain (share), $p_{\text{Holm}}$ & Hopper \\
+\midrule
+""" + "\n".join(gl) + "\n\\bottomrule\n\\end{tabular}\n")
+
 # Bandit：重跑 bandit_pair.py 的设置（20 个种子）
 bp = runpy.run_path("bandit_pair.py", run_name="lib")
 kinds = [("grpo", "GRPO (z-score)"), ("linear", "linear"), ("pair", "comparisons"), ("pairflip", "comparisons, 30\\% flips"), ("tanh", "tanh")]
