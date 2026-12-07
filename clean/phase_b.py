@@ -292,6 +292,8 @@ def main():
     p.add_argument("--shaping", type=float, default=0.0)   # 势函数整形系数（只加在标量训练奖励上；Courier 用）
     p.add_argument("--train_reward", default="env", choices=["env", "naive", "common", "hand"])  # 训练用哪种奖励；日志始终记环境回报
     p.add_argument("--save_at", type=int, nargs="*", default=[])  # 在这些步数保存策略（采这一批数据时的参数）
+    p.add_argument("--start", default="shared", choices=["shared", "other", "matched"])   # 组内起点：同一个 / 各不相同 / 按起点难度匹配（见 cross_start_prereg.md）
+    p.add_argument("--offset", type=float, default=0.0)   # 起点难度：每个起点的回报加 B ~ U[-L, L]（加在最后一步的训练奖励上，并作为观测特征）
     p.add_argument("--tag", default="")
     p.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "results", "phaseB"))
     a = p.parse_args()
@@ -305,7 +307,12 @@ def main():
         e.action_space.seed(a.seed * 100 + i)
     sp = envs[0].action_space
     continuous = isinstance(sp, gym.spaces.Box)
-    obs_dim = envs[0].observation_space.shape[0]
+    obs_dim = envs[0].observation_space.shape[0] + (1 if a.offset > 0 else 0)
+    def start_B(sd):   # 起点难度只由 reset seed 决定，所以同起点 B 相同
+        return a.offset * (2 * np.random.default_rng(sd).random() - 1) if a.offset > 0 else 0.0
+    def aug(o, B):
+        return np.append(o, B / a.offset) if a.offset > 0 else o
+    match_q = []   # matched：按 B 排序后切成的组
     act_dim = sp.shape[0] if continuous else sp.n
 
     actor = Actor(obs_dim, act_dim, continuous)
@@ -373,8 +380,18 @@ def main():
         n_batch, ep_returns = 0, []
         while n_batch < a.batch:
             # ---- 一组：K 条轨迹，同一初始状态 ----
-            gseed = int(rng.integers(2 ** 31))
-            obs = np.stack([e.reset(seed=gseed)[0] for e in envs])
+            if a.start == "shared":
+                seeds = [int(rng.integers(2 ** 31))] * a.K
+            elif a.start == "other":
+                seeds = [int(x) for x in rng.integers(2 ** 31, size=a.K)]
+            else:
+                if not match_q:
+                    pool = sorted((int(x) for x in rng.integers(2 ** 31, size=a.K * 8)), key=start_B)
+                    match_q = [pool[j:j + a.K] for j in range(0, len(pool), a.K)]
+                    rng.shuffle(match_q)
+                seeds = match_q.pop()
+            Bs = [start_B(sd) for sd in seeds]
+            obs = np.stack([aug(e.reset(seed=sd)[0], B) for e, sd, B in zip(envs, seeds, Bs)])
             alive = np.ones(a.K, bool)
             traj = [dict(o=[], a=[], lp=[], r=[], gold=[], ev=[], last=None, trunc=False) for _ in range(a.K)]
             while alive.any():
@@ -391,6 +408,9 @@ def main():
                     g_r, r = r, (r if a.train_reward == "env" else info["r_" + a.train_reward])   # gold 只用于记录
                     if a.shaping:
                         r = r + a.shaping * info["shaping"]
+                    if term or trunc:
+                        r = r + Bs[i]   # 起点难度只进训练奖励（比较标签），记录的环境回报不含它
+                    nobs = aug(nobs, Bs[i])
                     tr = traj[i]
                     tr["o"].append(obs[i].copy()); tr["a"].append(act_np[k]); tr["lp"].append(lp[k].item()); tr["r"].append(r); tr["gold"].append(g_r)
                     if a.env in ("Courier-v0", "LunarLeft-v0", "LunarLeftPath-v0"):
