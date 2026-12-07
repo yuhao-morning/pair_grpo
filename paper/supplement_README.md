@@ -10,6 +10,7 @@ Some internal notes and pre-registration files are written in Chinese; their dec
   - `rm.py` (reward model + PPO), `goal.py` (MiniGrid), `budget.py`, `corr.py` (label noise), `basin.py`, `conf.py`, `disc.py`, `bandit_pair.py`.
   - `calib_*.py`, `judge_left.py`, `lunar_left.py`: LLM-judge calibration and LunarLeft training.
   - `theory_check.py`, `theory_check2.py`: numerical checks of Theorem 1 and Proposition 6.
+  - `cross_start_check.py`, `cross_start_prereg.md`, `xstart_analyze.py`: comparisons without a shared initial state (appendix); runs use `phase_b.py --start ... --offset ...`.
   - `*_prereg.md`: pre-registration files, each written before its runs.
   - `jobs_*.txt`: exact command lines of every run; `run_jobs.sh <script> <jobs file> <parallelism>` runs them.
   - `results/`: raw per-seed logs (CSV) and the cached judge requests and responses (`cache_*.jsonl`).
