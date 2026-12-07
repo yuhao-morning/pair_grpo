@@ -374,6 +374,21 @@ write("app_gap", r"""\begin{tabular}{lccc}
 \midrule
 """ + "\n".join(gl) + "\n\\bottomrule\n\\end{tabular}\n")
 
+# 起点不同时的比较训练（cross_start_prereg.md）：LunarLander 2M 步，10 个种子
+XA = [("A", "per-step comparisons", "shared", "0"), ("A4", "per-step comparisons", "shared", "400"),
+      ("B", "per-step comparisons", "distinct", "0"), ("C", "per-step comparisons", "distinct", "100"),
+      ("D", "per-step comparisons", "distinct", "400"), ("E", "per-step comparisons", "matched", "100"),
+      ("F", "per-step comparisons", "matched", "400"), ("G", "with comparison critic", "distinct", "400")]
+xl = []
+for k, lab, st, L in XA:
+    rr = runs("results/xstart", "LunarLander-v3", ("pcrit_res_" if k == "G" else "pair_step_") + k, S10, 2e6)
+    xl.append(f"{lab} & {st} & ${L}$ & {fmt(rr)} & {fmt(rr, 'auc')} \\\\")
+write("app_xstart", r"""\begin{tabular}{lcccc}
+\toprule
+method & starts in a group & $L$ & final & AUC \\
+\midrule
+""" + "\n".join(xl) + "\n\\bottomrule\n\\end{tabular}\n")
+
 # Bandit：重跑 bandit_pair.py 的设置（20 个种子）
 bp = runpy.run_path("bandit_pair.py", run_name="lib")
 kinds = [("grpo", "GRPO (z-score)"), ("linear", "linear"), ("pair", "comparisons"), ("pairflip", "comparisons, 30\\% flips"), ("tanh", "tanh")]
