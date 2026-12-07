@@ -120,6 +120,8 @@ The per-step comparison advantage of the action $a^i_t$ is the mean comparison a
 \end{equation}
 set to zero when $|A_t|<2$. It is plugged into the clipped surrogate of PPO~\citep{schulman2017ppo}; advantages are divided by their batch standard deviation (not re-centered, since \eqref{eq:pair} already sums to zero within each $(\text{group},t)$).
 
+\paragraph{What is compared.} A label $c^{ij}_t$ compares the two remaining trajectories from $t$ on (``what happened from here on''), not two single actions; it reuses the rollouts already collected. If only the final outcome can be judged, as in WebShop (Section~\ref{sec:exp-webshop}), the reward-to-go from every $t$ is that outcome, so with $\gamma=1$ every step receives the trajectory-level comparison and \eqref{eq:pair} becomes a group win-rate update. Per-step labels add value when what happens along the way matters: with dense returns, per-step credit raises HalfCheetah from $-39$ to $1094$ and LunarLander from $151$ to $262$ over trajectory-level comparisons (Table~\ref{tab:phaseb}, 5 seeds). Natural sources of such labels are judges that read the remainder as a transcript or description: LLM-agent trajectories, multi-turn dialogues, or recorded robot episodes.
+
 \subsection{Comparison-trained critic}
 Trajectories compared at the same $t$ sit in different states, so $c^{ij}_t$ reflects both how good $s^i_t$ is and how good the subsequent actions were. We learn a state ranker $V_\phi$ from the same labels with a Bradley--Terry loss~\citep{bradley1952rank},
 \begin{equation}
