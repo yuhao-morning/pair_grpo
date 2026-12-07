@@ -73,3 +73,4 @@ baseten:,H100,6.50,2026-12-06T00:55:28Z,2026-12-06T03:05:56Z,D5 smoke alf_pair_g
 baseten:,H100,6.50,2026-12-06T03:09:00Z,2026-12-06T03:26:35Z,D5 smoke alf_gigpo diag wd9m1k3 (stopped: Ray CPU deadlock)
 baseten:,H100,6.50,2026-12-06T03:51:00Z,2026-12-06T03:51:00Z,D5 smoke alf_gigpo wn8xr0w (stopped by user request)
 baseten:,H100,6.50,2026-12-06T03:54:00Z,2026-12-06T04:57:16Z,D5 smoke alf_gigpo qee855q (ray_init.num_cpus=64; passed)
+baseten:,H100,6.50,2026-12-06T05:49:00Z,2026-12-07T02:03:59Z,D5 gate alf_gigpo_s0 wn8x8dw (eval 91.8/88.3; passed)
